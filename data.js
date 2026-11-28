@@ -21,7 +21,7 @@ window.APPS = [
     "color": "#bfa15f",
     "up": 0
   },
-    {
+  {
     "id": "nt",
     "name": "NEXT TOPPER",
     "url": "https://uvstudyxnt.pages.dev/",
@@ -43,7 +43,7 @@ window.APPS = [
     "color": "#bfa15f",
     "up": 0
   },
-    {
+  {
     "id": "pw",
     "name": "PHYSICS WALLAH 2",
     "url": "",
@@ -54,7 +54,6 @@ window.APPS = [
     "color": "#bfa15f",
     "up": 0
   },
-  {
   {
     "id": "pwbooks",
     "name": "PW DIGITAL BOOKS",
