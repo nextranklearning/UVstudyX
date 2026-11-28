@@ -38,11 +38,23 @@ window.APPS = [
     "url": "",
     "icon": "img/pw.png",
     "cat": "Education",
-    "rating": "4.8",
+    "rating": "4.7",
     "installs": "41K+",
     "color": "#bfa15f",
     "up": 0
   },
+    {
+    "id": "pw",
+    "name": "PHYSICS WALLAH 2",
+    "url": "",
+    "icon": "img/pw.png",
+    "cat": "Education",
+    "rating": "4.9",
+    "installs": "41K+",
+    "color": "#bfa15f",
+    "up": 0
+  },
+  {
   {
     "id": "pwbooks",
     "name": "PW DIGITAL BOOKS",
