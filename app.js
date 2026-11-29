@@ -146,13 +146,40 @@
             return '<button class="tab' + (on ? ' on' : '') + '" data-tab="' + t.key + '"><i class="' + (on ? t.on : t.off) + '"></i>' + t.label + '</button>';
         }).join('');
         if ($('.tabbar')) $('.tabbar').innerHTML = html;
-        $('.sidenav').innerHTML = html;
+        $('.sidenav').innerHTML = html + '<div class="side-app-list" id="sideAppList"></div>';
+        renderSideApps();
         $$('[data-tab]').forEach(function(b) {
             b.onclick = function() {
                 state.tab = b.getAttribute('data-tab');
                 if (location.hash !== '#/') location.hash = '#/';
                 renderTabs();
                 renderList();
+            };
+        });
+    }
+
+    /* ---------- desktop sidebar app list ---------- */
+    function renderSideApps() {
+        var host = $('#sideAppList');
+        if (!host) return;
+
+        var q = state.q.trim().toLowerCase();
+        var apps = APPS.filter(function(a) {
+            return !q ||
+                String(a.name || '').toLowerCase().indexOf(q) > -1 ||
+                String(a.cat || '').toLowerCase().indexOf(q) > -1;
+        });
+
+        host.innerHTML = apps.map(function(a) {
+            return '<button type="button" class="side-app" data-side-app="' + esc(a.id) + '">' +
+                iconHTML(a, 'side-app-ico') +
+                '<span>' + esc(a.name) + '</span>' +
+                '</button>';
+        }).join('');
+
+        $$('[data-side-app]', host).forEach(function(b) {
+            b.onclick = function() {
+                location.hash = '#/app/' + b.getAttribute('data-side-app');
             };
         });
     }
@@ -303,6 +330,7 @@
             $$('.q').forEach(function(o) {
                 if (o !== inp) o.value = inp.value;
             });
+            renderSideApps();
             if (location.hash !== '#/' && location.hash !== '') location.hash = '#/';
             else renderList();
         });
