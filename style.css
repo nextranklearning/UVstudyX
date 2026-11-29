@@ -1204,42 +1204,25 @@ img {
 @media (min-width: 640px) {
     #list .card { padding-left: 8px !important; padding-right: 8px !important; }
 }
-/* Compact upper section */
-@media (max-width: 1023px) {
+/* UVstudyX - Compact upper spacing */
+@media (max-width: 1300px) {
     .main {
-        padding-top: 8px;
+        padding-top: 8px !important;
     }
 
     .top {
-        margin-bottom: 8px;
+        margin-bottom: 8px !important;
     }
 
-    .brand img,
-    .avatar img {
-        width: 32px;
-        height: 32px;
-    }
-
-    .mobile-search {
-        margin-bottom: 10px;
-    }
-
-    .search input {
-        padding-top: 10px;
-        padding-bottom: 10px;
+    .main .search {
+        margin-bottom: 10px !important;
     }
 
     .banner {
-        aspect-ratio: 2.35 / 1;
-        margin-bottom: 15px;
-        border-radius: 18px;
-    }
-
-    .slide {
-        padding: 14px;
+        margin-bottom: 15px !important;
     }
 
     .sec-head {
-        margin-bottom: 6px;
+        margin-bottom: 6px !important;
     }
 }
