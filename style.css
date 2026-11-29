@@ -1204,3 +1204,42 @@ img {
 @media (min-width: 640px) {
     #list .card { padding-left: 8px !important; padding-right: 8px !important; }
 }
+/* Compact upper section */
+@media (max-width: 1023px) {
+    .main {
+        padding-top: 8px;
+    }
+
+    .top {
+        margin-bottom: 8px;
+    }
+
+    .brand img,
+    .avatar img {
+        width: 32px;
+        height: 32px;
+    }
+
+    .mobile-search {
+        margin-bottom: 10px;
+    }
+
+    .search input {
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .banner {
+        aspect-ratio: 2.35 / 1;
+        margin-bottom: 15px;
+        border-radius: 18px;
+    }
+
+    .slide {
+        padding: 14px;
+    }
+
+    .sec-head {
+        margin-bottom: 6px;
+    }
+}
