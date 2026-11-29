@@ -1204,25 +1204,116 @@ img {
 @media (min-width: 640px) {
     #list .card { padding-left: 8px !important; padding-right: 8px !important; }
 }
-/* UVstudyX - Compact upper spacing */
-@media (max-width: 1300px) {
+/* Compact upper section */
+@media (max-width: 1023px) {
     .main {
-        padding-top: 8px !important;
+        padding-top: 8px;
     }
 
     .top {
-        margin-bottom: 8px !important;
+        margin-bottom: 8px;
     }
 
-    .main .search {
-        margin-bottom: 10px !important;
+    .brand img,
+    .avatar img {
+        width: 32px;
+        height: 32px;
+    }
+
+    .mobile-search {
+        margin-bottom: 10px;
+    }
+
+    .search input {
+        padding-top: 10px;
+        padding-bottom: 10px;
     }
 
     .banner {
-        margin-bottom: 15px !important;
+        aspect-ratio: 2.35 / 1;
+        margin-bottom: 15px;
+        border-radius: 18px;
+    }
+
+    .slide {
+        padding: 14px;
     }
 
     .sec-head {
-        margin-bottom: 6px !important;
+        margin-bottom: 6px;
+    }
+}
+
+
+/* UVstudyX desktop sidebar: show every app below the Apps tab */
+@media (min-width: 1024px) {
+    .sidenav {
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .sidenav .tab {
+        flex: 0 0 auto !important;
+    }
+
+    .side-app-list {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        gap: 2px;
+        padding: 8px 0;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(56, 189, 248, .35) transparent;
+    }
+
+    .side-app {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 11px;
+        width: 100%;
+        min-height: 54px;
+        padding: 7px 10px;
+        border: 0;
+        border-bottom: 1px solid rgba(148, 163, 184, .10);
+        border-radius: 10px;
+        background: transparent;
+        color: var(--text);
+        text-align: left;
+        font: 600 13px Inter, system-ui, sans-serif;
+        cursor: pointer;
+    }
+
+    .side-app:hover,
+    .side-app:focus-visible {
+        color: var(--a);
+        background: rgba(56, 189, 248, .08);
+    }
+
+    .side-app .side-app-ico {
+        display: block;
+        flex: 0 0 36px;
+        width: 36px !important;
+        min-width: 36px;
+        height: 36px !important;
+        border-radius: 10px;
+        object-fit: contain;
+        pointer-events: none;
+    }
+
+    .side-app .side-app-ico.ph {
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+    }
+
+    .side-app span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 }
