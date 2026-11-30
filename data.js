@@ -79,7 +79,7 @@ window.APPS = [
   {
     "id": "mj",
     "name": "MISSION JEET",
-    "url": "",
+    "url": "https://uvstudyxmj.pages.dev/",
     "icon": "img/mj.png",
     "cat": "Education",
     "rating": "4.6",
