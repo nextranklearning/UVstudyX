@@ -33,9 +33,9 @@ window.APPS = [
     "up": 0
   },
   {
-    "id": "pw2",
+    "id": "pw",
     "name": "PHYSICS WALLAH",
-    "url": "https://uvstudyxpw.lovable.app/",
+    "url": "https://uvstudyx-pw.vercel.app/",
     "icon": "img/pw.png",
     "cat": "Education",
     "rating": "4.7",
@@ -44,7 +44,7 @@ window.APPS = [
     "up": 0
   },
   {
-    "id": "pw",
+    "id": "pw2",
     "name": "PHYSICS WALLAH 2",
     "url": "https://uvstudyxpw2.lovable.app/",
     "icon": "img/pw.png",
