@@ -55,6 +55,17 @@ window.APPS = [
     "up": 0
   },
   {
+    "id": "mj",
+    "name": "MISSION JEET",
+    "url": "https://uvstudyxmj.pages.dev/",
+    "icon": "img/mj.png",
+    "cat": "Education",
+    "rating": "4.6",
+    "installs": "14K+",
+    "color": "#ff0000",
+    "up": 0
+  },
+  {
     "id": "pwbooks",
     "name": "PW DIGITAL BOOKS",
     "url": "",
@@ -74,17 +85,6 @@ window.APPS = [
     "rating": "4.7",
     "installs": "18K+",
     "color": "#ffcd39",
-    "up": 0
-  },
-  {
-    "id": "mj",
-    "name": "MISSION JEET",
-    "url": "https://uvstudyxmj.pages.dev/",
-    "icon": "img/mj.png",
-    "cat": "Education",
-    "rating": "4.6",
-    "installs": "14K+",
-    "color": "#ff0000",
     "up": 0
   },
   {
