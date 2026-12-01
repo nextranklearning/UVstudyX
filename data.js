@@ -46,7 +46,7 @@ window.APPS = [
   {
     "id": "pw2",
     "name": "PHYSICS WALLAH 2",
-    "url": "https://uvstudyxpw2.lovable.app/",
+    "url": "https://uvstudyx-pw2.vercel.app/",
     "icon": "img/pw.png",
     "cat": "Education",
     "rating": "4.9",
