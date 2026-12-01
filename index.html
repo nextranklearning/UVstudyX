@@ -7,21 +7,51 @@
     <title>𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿</title>
     <meta name="description" content="𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿 - all your study apps in one place, for free.">
     <meta name="theme-color" content="#05070f">
+    <meta name="color-scheme" content="dark">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="logo-64.png">
     <link rel="apple-touch-icon" href="logo-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="preload" as="image" href="logo-192.png">
     <link rel="stylesheet" href="style.css">
+    <script>document.documentElement.className += ' js';</script>
 </head>
 
 <body>
 
-    <div id="splash">
-        <img src="logo-192.png" alt="𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿">
-        <h1>𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿</h1>
-        <p>Learn anything, anywhere - for free</p>
-        <div class="bar"><i></i></div>
+    <!-- ambient 3D atmosphere (decorative, populated lightly by app.js) -->
+    <div id="atmos" aria-hidden="true">
+        <i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
+        <div class="floor"></div>
+        <div class="solids">
+            <div class="solid cube s1" style="--s:84px;--d:.10"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="solid gyro s2" style="--s:130px;--d:.06"><i></i><i></i><i></i></div>
+            <div class="solid cube s3" style="--s:44px;--d:.16"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="dust"></div>
+    </div>
+
+    <div id="splash" role="status" aria-live="polite" aria-label="Loading 𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿">
+        <div class="sp-bg"><i class="sp-aurora a1"></i><i class="sp-aurora a2"></i><i class="sp-vig"></i></div>
+        <div class="sp-stage">
+            <i class="sp-flash"></i>
+            <i class="sp-streak"></i>
+            <div class="sp-orbit o1"><i></i></div>
+            <div class="sp-orbit o2"><i></i></div>
+            <div class="sp-logo">
+                <svg class="sp-ring" viewBox="0 0 128 128" aria-hidden="true">
+                    <circle class="trk" cx="64" cy="64" r="60"></circle>
+                    <circle class="prg" cx="64" cy="64" r="60"></circle>
+                </svg>
+                <div class="sp-core"><img src="logo-192.png" alt="𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿" width="112" height="112"><i class="sp-sheen"></i></div>
+            </div>
+        </div>
+        <h1 class="sp-title" aria-label="𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿"><span style="--k:0">𝑼</span><span style="--k:1">𝑽</span><span style="--k:2">𝒔</span><span style="--k:3">𝒕</span><span style="--k:4">𝒖</span><span style="--k:5">𝒅</span><span style="--k:6">𝒚</span><span style="--k:7">𝑿</span></h1>
+        <p class="sp-tag">Learn anything, anywhere - for free</p>
+        <button class="sp-skip" id="spSkip" type="button">Skip</button>
     </div>
 
     <div id="app">
@@ -30,7 +60,7 @@
       <img src="logo-64.png" alt="">
       <div><h1>𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿</h1></div>
     </a>
-            <label class="search"><i class="ri-search-2-line"></i><input class="q" type="search" placeholder="Search apps..." autocomplete="off"></label>
+            <label class="search"><i class="ri-search-2-line"></i><input class="q" type="search" placeholder="Search apps..." autocomplete="off" aria-label="Search apps"></label>
             <nav class="sidenav"></nav>
             <div class="side-links">
                 <a href="https://t.me/class11freebook" target="_blank" rel="noopener"><i class="ri-telegram-fill"></i>Join Telegram</a>
@@ -44,10 +74,10 @@
                     <a class="brand" href="#/"><img src="logo-64.png" alt=""><div><h1>𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿</h1></div></a>
                     <a class="avatar" href="https://t.me/class11freebook" target="_blank" rel="noopener" aria-label="Telegram"><img src="logo-64.png" alt=""></a>
                 </header>
-                <label class="search mobile-search"><i class="ri-search-2-line"></i><input class="q" type="search" placeholder="Search apps..." autocomplete="off"></label>
+                <label class="search mobile-search"><i class="ri-search-2-line"></i><input class="q" type="search" placeholder="Search apps..." autocomplete="off" aria-label="Search apps"></label>
 
-                <div class="banner" id="banner" aria-roledescription="carousel">
-                    <div class="slides"></div>
+                <div class="banner" id="banner" aria-roledescription="carousel" aria-label="Featured apps">
+                    <div class="slides book"></div>
                     <div class="dots"></div>
                 </div>
 
@@ -70,7 +100,7 @@
     <div id="joinPop" class="jp" role="dialog" aria-modal="true" aria-labelledby="jpTitle" hidden>
         <div class="jp-card">
             <button class="jp-x" id="jpClose" type="button" aria-label="Close">&times;</button>
-            <img src="logo-192.png" alt="𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿" class="jp-logo">
+            <div class="jp-logo-wrap"><i class="jp-ring"></i><img src="logo-192.png" alt="𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿" class="jp-logo"></div>
             <h2 id="jpTitle">Join Our Community 🚀</h2>
             <p>Stay updated with the latest batches, notes, PDFs and important updates.</p>
             <a class="jp-btn tg" href="https://t.me/class11freebook" target="_blank" rel="noopener"><i class="ri-telegram-fill"></i> Join Telegram</a>
