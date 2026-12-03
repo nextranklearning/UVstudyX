@@ -2692,3 +2692,145 @@ img {
         opacity: 1
     }
 }
+
+
+/* =========================================================
+   SOUND TOGGLE
+   ========================================================= */
+
+#sfxBtn {
+    position: fixed;
+    right: 16px;
+    bottom: calc(66px + var(--safe-b));
+    z-index: 1000;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--text);
+    background: var(--glass);
+    border: 1px solid var(--line);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .4), 0 0 0 0 rgba(56, 189, 248, .5);
+    cursor: pointer;
+    transition: transform .25s var(--spring), color .3s
+}
+
+#sfxBtn:hover {
+    transform: scale(1.08)
+}
+
+#sfxBtn:active {
+    transform: scale(.92)
+}
+
+#sfxBtn.off {
+    color: var(--dim)
+}
+
+#sfxBtn.locked {
+    animation: sfxPulse 1.8s ease-out infinite
+}
+
+@keyframes sfxPulse {
+    from {
+        box-shadow: 0 6px 20px rgba(0, 0, 0, .4), 0 0 0 0 rgba(56, 189, 248, .55)
+    }
+    to {
+        box-shadow: 0 6px 20px rgba(0, 0, 0, .4), 0 0 0 16px rgba(56, 189, 248, 0)
+    }
+}
+
+
+
+/* =========================================================
+   OPENING: held on its first frame until the first tap
+   so the logo animation and its sound effects start together
+   ========================================================= */
+
+#splash.wait,
+#splash.wait *:not(.sp-hint),
+#splash.wait *:not(.sp-hint)::before,
+#splash.wait *:not(.sp-hint)::after {
+    animation-play-state: paused !important
+}
+
+#splash.wait .sp-skip {
+    visibility: hidden
+}
+
+.sp-hint {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(14vh + var(--safe-b));
+    margin: 0;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+    color: var(--mute);
+    pointer-events: none
+}
+
+#splash.wait .sp-hint {
+    display: block;
+    animation: hintIn .8s ease .45s backwards, hintPulse 1.8s ease-in-out 1.25s infinite
+}
+
+.wait-on #sfxBtn {
+    opacity: 0;
+    pointer-events: none
+}
+
+@keyframes hintIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px)
+    }
+}
+
+@keyframes hintPulse {
+    50% {
+        opacity: .45
+    }
+}
+
+
+/* UVstudyX in-app browser layout */
+#appShellHeader { position: relative; z-index: 60; }
+#embeddedAppView { position: fixed; z-index: 55; top: calc(var(--safe-t) + 58px); left: 0; right: 0; bottom: 0; background: #fff; overflow: hidden; }
+#embeddedAppFrame { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+body.app-embedded { overflow: hidden; }
+body.app-embedded #appShellHeader {
+  position: fixed; top: var(--safe-t); left: 0; right: 0; height: 58px;
+  margin: 0; padding: 6px 14px; background: linear-gradient(110deg,#101c2b,#05070f 72%);
+  border-bottom: 1px solid rgba(56,189,248,.25); box-shadow: 0 5px 22px rgba(0,0,0,.3);
+}
+body.app-embedded .main { padding-top: 0; }
+
+
+/* Back and refresh controls in the fixed UVstudyX header */
+.app-nav-actions { display: none; align-items: center; gap: 7px; }
+.app-nav-btn {
+  width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 12px; color: #eaf5ff; font-size: 21px;
+  background: rgba(56,189,248,.10); border: 1px solid rgba(56,189,248,.28);
+}
+.app-nav-btn:active { transform: scale(.94); background: rgba(56,189,248,.22); }
+body.app-embedded #appNavActions { display: flex; }
+body.app-embedded #appShellHeader { justify-content: flex-start; gap: 12px; }
+body.app-embedded #appShellHeader .brand { flex: 1; }
+body.app-embedded #appShellHeader .avatar { display: none; }
+
+
+/* Keep Back and Refresh controls on the right side of the UVstudyX header */
+body.app-embedded #appShellHeader .brand { order: 1; flex: 1; }
+body.app-embedded #appShellHeader .avatar { display: none; }
+body.app-embedded #appShellHeader #appNavActions { order: 2; margin-left: auto; }
