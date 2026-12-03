@@ -1399,41 +1399,9 @@
             toast('Coming soon');
             return;
         }
-        var home = $('#view-home');
-        var detail = $('#view-detail');
-        var host = $('#embeddedAppView');
-        var frame = $('#embeddedAppFrame');
-        if (!host || !frame) {
-            window.open(a.url, '_blank', 'noopener');
-            return;
-        }
-        home.hidden = true;
-        detail.hidden = true;
-        host.hidden = false;
-        frame.src = a.url;
-        document.body.classList.add('app-embedded');
-        history.pushState({ uvxEmbeddedApp: true }, '', '#/open/' + encodeURIComponent(a.id));
         toast('Opening ' + a.name + '...');
+        window.open(a.url, '_blank', 'noopener');
     }
-
-    function closeEmbeddedApp() {
-        var host = $('#embeddedAppView');
-        if (!host || host.hidden) return false;
-        host.hidden = true;
-        var frame = $('#embeddedAppFrame');
-        if (frame) frame.src = 'about:blank';
-        document.body.classList.remove('app-embedded');
-        $('#view-home').hidden = false;
-        $('#view-detail').hidden = false;
-        renderList();
-        return true;
-    }
-
-    window.addEventListener('popstate', function() {
-        if (closeEmbeddedApp()) {
-            if (location.hash.indexOf('#/open/') === 0) history.replaceState(null, '', '#/');
-        }
-    });
 
     function renderDetail(a) {
         var cta = a.url ?
@@ -2095,18 +2063,6 @@
     }
 
     /* ---------- init ---------- */
-    // Controls in the fixed UVstudyX header while an app is embedded.
-    var embeddedBackBtn = $('#embeddedBackBtn');
-    var embeddedRefreshBtn = $('#embeddedRefreshBtn');
-    if (embeddedBackBtn) embeddedBackBtn.addEventListener('click', function() {
-        closeEmbeddedApp();
-        if (location.hash.indexOf('#/open/') === 0) history.replaceState(null, '', '#/');
-    });
-    if (embeddedRefreshBtn) embeddedRefreshBtn.addEventListener('click', function() {
-        var frame = $('#embeddedAppFrame');
-        if (frame && frame.src && frame.src !== 'about:blank') frame.src = frame.src;
-    });
-
     renderTabs();
     renderBanner();
     route();
