@@ -51,6 +51,7 @@
         </div>
         <h1 class="sp-title" aria-label="𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿"><span style="--k:0">𝑼</span><span style="--k:1">𝑽</span><span style="--k:2">𝒔</span><span style="--k:3">𝒕</span><span style="--k:4">𝒖</span><span style="--k:5">𝒅</span><span style="--k:6">𝒚</span><span style="--k:7">𝑿</span></h1>
         <p class="sp-tag">Learn anything, anywhere - for free</p>
+        <p class="sp-hint" id="spHint">Tap to start</p>
         <button class="sp-skip" id="spSkip" type="button">Skip</button>
     </div>
 
@@ -69,11 +70,15 @@
         </aside>
 
         <main class="main">
+            <header class="top" id="appShellHeader">
+                <div class="app-nav-actions" id="appNavActions">
+                    <button type="button" id="embeddedBackBtn" class="app-nav-btn" aria-label="Back to UVstudyX apps" title="Back"><i class="ri-arrow-left-line"></i></button>
+                    <button type="button" id="embeddedRefreshBtn" class="app-nav-btn" aria-label="Refresh website" title="Refresh"><i class="ri-refresh-line"></i></button>
+                </div>
+                <a class="brand" href="#/"><img src="logo-64.png" alt=""><div><h1>𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿</h1></div></a>
+                <a class="avatar" href="https://t.me/class11freebook" target="_blank" rel="noopener" aria-label="Telegram"><img src="logo-64.png" alt=""></a>
+            </header>
             <section id="view-home">
-                <header class="top">
-                    <a class="brand" href="#/"><img src="logo-64.png" alt=""><div><h1>𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿</h1></div></a>
-                    <a class="avatar" href="https://t.me/class11freebook" target="_blank" rel="noopener" aria-label="Telegram"><img src="logo-64.png" alt=""></a>
-                </header>
                 <label class="search mobile-search"><i class="ri-search-2-line"></i><input class="q" type="search" placeholder="Search apps..." autocomplete="off" aria-label="Search apps"></label>
 
                 <div class="banner" id="banner" aria-roledescription="carousel" aria-label="Featured apps">
@@ -93,6 +98,9 @@
             </section>
 
             <section id="view-detail" hidden></section>
+            <section id="embeddedAppView" hidden aria-label="Embedded app website">
+                <iframe id="embeddedAppFrame" title="App website" allow="fullscreen; autoplay; clipboard-read; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            </section>
         </main>
 
         </div>
@@ -110,6 +118,8 @@
     </div>
 
     <div id="toast" role="status"></div>
+
+    <button id="sfxBtn" type="button" aria-label="Sound on" aria-pressed="true"><i class="ri-volume-up-fill"></i></button>
 
     <script src="data.js"></script>
     <script src="app.js"></script>
