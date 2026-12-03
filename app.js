@@ -24,6 +24,481 @@
         return v < a ? a : (v > b ? b : v);
     }
 
+    /* =========================================================
+       SOUND FX — tiny Web Audio synth (no audio files needed).
+       Browsers keep audio locked until the first tap / key, so the
+       engine unlocks on the first gesture. The round speaker button
+       (bottom-right) turns sound on/off and is remembered.
+       ========================================================= */
+    var SFX = (function() {
+        var ctx = null,
+            master = null,
+            noise = null;
+        var on = true,
+            gestureSeen = false,
+            skipIntent = false,
+            consume = false,
+            introHeard = false,
+            introDone = false,
+            stung = false,
+            introPending = false,
+            introT0 = 0,
+            timers = [],
+            last = {};
+        try {
+            on = localStorage.getItem('uvx-sfx') !== '0';
+        } catch (_) {}
+        var btn = document.getElementById('sfxBtn');
+        var N = [523.25, 587.33, 659.25, 783.99, 880, 987.77, 1174.66, 1318.51]; // pentatonic for title letters
+        var GAP = {
+            tick: 30,
+            hover: 110,
+            key: 35,
+            card: 25,
+            tap: 40,
+            page: 220,
+            thud: 150,
+            filter: 90,
+            toast: 200
+        };
+
+        var cbs = [];
+
+        function running() {
+            return !!(ctx && ctx.state === 'running');
+        }
+
+        function flush() {
+            cbs.splice(0).forEach(function(f) {
+                try {
+                    f();
+                } catch (_) {}
+            });
+        }
+
+        function setBtn() {
+            if (!btn) return;
+            btn.classList.toggle('off', !on);
+            btn.classList.toggle('locked', on && !running());
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            btn.setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
+            btn.innerHTML = '<i class="' + (on ? 'ri-volume-up-fill' : 'ri-volume-mute-fill') + '"></i>';
+        }
+
+        function init() {
+            if (ctx) return ctx;
+            var C = window.AudioContext || window.webkitAudioContext;
+            if (!C) return null;
+            try {
+                ctx = new C();
+            } catch (_) {
+                ctx = null;
+                return null;
+            }
+            master = ctx.createGain();
+            master.gain.value = 0.6;
+            var comp = ctx.createDynamicsCompressor();
+            master.connect(comp);
+            comp.connect(ctx.destination);
+            var len = ctx.sampleRate * 2,
+                b = ctx.createBuffer(1, len, ctx.sampleRate),
+                d = b.getChannelData(0);
+            for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+            noise = b;
+            ctx.onstatechange = function() {
+                setBtn();
+                if (running()) {
+                    flush();
+                    tryIntro();
+                }
+            };
+            return ctx;
+        }
+
+        /* ---- synth helpers ---- */
+        function env(g, t, a, d, v) {
+            var p = g.gain;
+            p.setValueAtTime(0.0001, t);
+            p.exponentialRampToValueAtTime(Math.max(v, 0.0002), t + a);
+            p.exponentialRampToValueAtTime(0.0001, t + a + d);
+        }
+
+        function osc(type, f1, f2, t, a, d, v) {
+            var o = ctx.createOscillator(),
+                g = ctx.createGain();
+            o.type = type;
+            o.frequency.setValueAtTime(f1, t);
+            if (f2 && f2 !== f1) o.frequency.exponentialRampToValueAtTime(f2, t + a + d);
+            env(g, t, a, d, v);
+            o.connect(g);
+            g.connect(master);
+            o.start(t);
+            o.stop(t + a + d + 0.05);
+        }
+
+        function nz(t, a, d, v, type, f1, f2, q) {
+            var s = ctx.createBufferSource(),
+                f = ctx.createBiquadFilter(),
+                g = ctx.createGain();
+            s.buffer = noise;
+            f.type = type;
+            f.Q.value = q || 1;
+            f.frequency.setValueAtTime(f1, t);
+            if (f2 && f2 !== f1) f.frequency.exponentialRampToValueAtTime(f2, t + a + d);
+            env(g, t, a, d, v);
+            s.connect(f);
+            f.connect(g);
+            g.connect(master);
+            s.start(t, Math.random() * 0.5);
+            s.stop(t + a + d + 0.05);
+        }
+
+        function pad(f, t, a, d, v, f1, f2, rise) {
+            var g = ctx.createGain(),
+                lp = ctx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.Q.value = 3;
+            lp.frequency.setValueAtTime(f1, t);
+            lp.frequency.exponentialRampToValueAtTime(f2, t + a + d * 0.5);
+            env(g, t, a, d, v);
+            lp.connect(g);
+            g.connect(master);
+            [-8, 8].forEach(function(c) {
+                var o = ctx.createOscillator();
+                o.type = 'sawtooth';
+                o.detune.value = c;
+                o.frequency.setValueAtTime(f, t);
+                o.frequency.exponentialRampToValueAtTime(f * (rise || 1.3), t + a + d);
+                o.connect(lp);
+                o.start(t);
+                o.stop(t + a + d + 0.05);
+            });
+        }
+
+        /* ---- the sounds ---- */
+        var S = {
+            // — opening —
+            whoosh: function(t) { // logo spins in
+                nz(t, 0.5, 0.65, 0.3, 'bandpass', 250, 3200, 1.1);
+                osc('sine', 140, 520, t, 0.4, 0.7, 0.1);
+            },
+            boom: function(t) { // flash burst
+                osc('sine', 95, 34, t, 0.004, 0.95, 0.7);
+                nz(t, 0.003, 0.35, 0.25, 'lowpass', 900, 120, 0.8);
+            },
+            zing: function(t) { // light streak
+                osc('sine', 1100, 3400, t, 0.05, 0.9, 0.07);
+                osc('sine', 1650, 5100, t + 0.04, 0.05, 0.85, 0.035);
+                nz(t, 0.1, 0.9, 0.06, 'highpass', 4500, 9500, 0.6);
+            },
+            letter: function(t, k) { // title letters pop in
+                var f = N[(k || 0) % N.length];
+                osc('triangle', f, 0, t, 0.003, 0.22, 0.11);
+                osc('sine', f * 2, 0, t, 0.003, 0.12, 0.04);
+                osc('sine', 4800 + (k || 0) * 150, 0, t, 0.001, 0.05, 0.03);
+                nz(t, 0.001, 0.012, 0.04, 'highpass', 5000, 5000, 0.7);
+            },
+            chime: function(t) { // tagline appears
+                osc('sine', 1318.51, 0, t, 0.01, 1.3, 0.1);
+                osc('sine', 1975.53, 0, t + 0.03, 0.01, 1.2, 0.06);
+                osc('sine', 2637.02, 0, t + 0.06, 0.01, 1.0, 0.035);
+            },
+            out: function(t) { // splash leaves
+                nz(t, 0.25, 0.5, 0.22, 'bandpass', 500, 5200, 1);
+                osc('sine', 330, 990, t, 0.2, 0.5, 0.08);
+                [523.25, 659.25, 783.99, 1046.5].forEach(function(f, i) {
+                    osc('triangle', f, 0, t + 0.12 + i * 0.07, 0.004, 0.45, 0.07);
+                });
+            },
+            aura: function(t) { // energy charging up behind the logo
+                pad(110, t, 1.0, 0.8, 0.07, 200, 2600, 1.35);
+                pad(165, t + 0.1, 0.9, 0.7, 0.05, 300, 3200, 1.3);
+                osc('sine', 48, 96, t, 0.95, 0.75, 0.32);
+                nz(t, 0.9, 0.7, 0.12, 'bandpass', 300, 1800, 0.8);
+            },
+            draw: function(t) { // katana pulled from the sheath
+                nz(t, 0.3, 0.25, 0.12, 'bandpass', 1800, 5200, 6);
+                nz(t + 0.05, 0.25, 0.3, 0.07, 'bandpass', 3000, 8500, 10);
+            },
+            slash: function(t) { // katana cut + metal ring
+                nz(t, 0.015, 0.2, 0.5, 'bandpass', 900, 7500, 2.2);
+                nz(t, 0.01, 0.12, 0.22, 'highpass', 6000, 9000, 0.8);
+                osc('square', 4300, 0, t, 0.001, 0.03, 0.05);
+                [2850, 4130, 5980, 7700].forEach(function(f, i) {
+                    osc('sine', f, 0, t + 0.02, 0.002, 1.1 - i * 0.15, [0.06, 0.045, 0.03, 0.02][i]);
+                });
+                nz(t + 0.18, 0.15, 0.5, 0.08, 'bandpass', 2500, 9000, 9);
+            },
+            slashB: function(t) { // quick return cut
+                nz(t, 0.01, 0.14, 0.35, 'bandpass', 7000, 900, 2.2);
+                osc('square', 3600, 0, t, 0.001, 0.025, 0.04);
+            },
+            fire: function(t) { // flame ignites: burst, roar, crackle
+                nz(t, 0.02, 0.7, 0.38, 'bandpass', 250, 1600, 0.7);
+                nz(t + 0.05, 0.35, 1.1, 0.2, 'lowpass', 700, 380, 0.6);
+                for (var i = 0; i < 16; i++) {
+                    nz(t + 0.1 + Math.random() * 1.3, 0.001, 0.008 + Math.random() * 0.02, 0.05 + Math.random() * 0.1, 'highpass', 2200 + Math.random() * 3500, 0, 0.8);
+                }
+            },
+            sting: function(t) { // short version, used if the opening itself was blocked from playing
+                S.boom(t);
+                S.fire(t);
+                S.slash(t + 0.05);
+                S.chime(t + 0.35);
+            },
+            // — UI —
+            tick: function(t) {
+                osc('sine', 1900, 1100, t, 0.002, 0.035, 0.1);
+                nz(t, 0.001, 0.02, 0.05, 'highpass', 3000, 3000, 0.7);
+            },
+            tap: function(t) {
+                osc('sine', 240, 120, t, 0.002, 0.07, 0.22);
+                nz(t, 0.001, 0.03, 0.08, 'lowpass', 1800, 900, 0.7);
+            },
+            hover: function(t) {
+                osc('sine', 1400, 1700, t, 0.004, 0.05, 0.035);
+            },
+            key: function(t, v) {
+                osc('triangle', 900 + (v || 0) * 60, 700, t, 0.002, 0.04, 0.06);
+            },
+            filter: function(t) {
+                nz(t, 0.04, 0.15, 0.1, 'bandpass', 900, 2600, 1.2);
+            },
+            swipe: function(t) {
+                nz(t, 0.08, 0.3, 0.14, 'bandpass', 500, 2200, 1);
+            },
+            toast: function(t) {
+                osc('sine', 880, 0, t, 0.004, 0.09, 0.08);
+                osc('sine', 1320, 0, t + 0.07, 0.004, 0.12, 0.07);
+            },
+            card: function(t, i) { // cards cascade in
+                osc('sine', 700 + (i || 0) * 70, 0, t, 0.003, 0.07, 0.04);
+            },
+            cnt: function(t, i) { // numbers counting up
+                osc('sine', 800 + (i || 0) * 90, 0, t, 0.002, 0.05, 0.05);
+            },
+            // — 3D book —
+            page: function(t, v) { // paper swish
+                v = v || 1;
+                var d = 0.85;
+                nz(t, d * 0.35, d * 0.65, 0.26 * v, 'bandpass', 1100, 3200, 0.9);
+                nz(t + 0.05, 0.1, 0.35, 0.1 * v, 'highpass', 2500, 6000, 0.7);
+            },
+            thud: function(t, v) { // page lands
+                v = v || 1;
+                osc('sine', 130, 70, t, 0.003, 0.14, 0.22 * v);
+                nz(t, 0.001, 0.06, 0.08 * v, 'lowpass', 1500, 600, 0.7);
+            },
+            // — shared-element flight —
+            fly: function(t) {
+                nz(t, 0.18, 0.45, 0.2, 'bandpass', 350, 2400, 1.3);
+                osc('sine', 260, 780, t, 0.15, 0.5, 0.07);
+            },
+            flyBack: function(t) {
+                nz(t, 0.18, 0.4, 0.18, 'bandpass', 2200, 320, 1.3);
+                osc('sine', 700, 240, t, 0.12, 0.5, 0.06);
+            },
+            land: function(t) {
+                osc('sine', 560, 230, t, 0.003, 0.12, 0.28);
+                osc('sine', 1568, 0, t + 0.02, 0.004, 0.5, 0.05);
+                nz(t, 0.001, 0.05, 0.08, 'lowpass', 2500, 900, 0.7);
+            },
+            // — popup —
+            popOpen: function(t) {
+                nz(t, 0.1, 0.3, 0.12, 'bandpass', 500, 3000, 1);
+                [523.25, 659.25, 783.99].forEach(function(f, i) {
+                    osc('triangle', f, 0, t + 0.04 + i * 0.08, 0.004, 0.4, 0.09);
+                });
+            },
+            popClose: function(t) {
+                osc('sine', 660, 330, t, 0.004, 0.16, 0.12);
+                nz(t, 0.05, 0.2, 0.08, 'bandpass', 2500, 500, 1);
+            },
+            sparkle: function(t) { // rating stars fill
+                [1568, 1976, 2349, 3136].forEach(function(f, i) {
+                    osc('triangle', f, 0, t + i * 0.07, 0.003, 0.3, 0.05);
+                });
+            }
+        };
+
+        /* ---- running a sound (handles the "locked until tap" case) ---- */
+        function run(fn) {
+            if (!on) return;
+            if (!ctx && !init()) return;
+            if (ctx.state === 'running') {
+                fn();
+                return;
+            }
+            if (!gestureSeen) return;
+            var ts = Date.now();
+            ctx.resume().then(function() {
+                if (Date.now() - ts < 500 && ctx.state === 'running') fn();
+            }).catch(function() {});
+        }
+
+        function play(name, a, b) {
+            if (!S[name]) return;
+            var now = Date.now();
+            if (GAP[name] && now - (last[name] || 0) < GAP[name]) return;
+            last[name] = now;
+            run(function() {
+                S[name](ctx.currentTime + 0.005, a, b);
+            });
+        }
+
+        function later(name, ms, a, b) {
+            timers.push(setTimeout(function() {
+                play(name, a, b);
+            }, ms));
+        }
+
+        /* ---- opening sequence (timed to the splash CSS animation) ---- */
+        function introEvents() {
+            var L = [
+                [0.0, 'aura'], // energy builds while the logo spins in
+                [0.05, 'whoosh'],
+                [0.18, 'draw'], // blade drawn
+                [0.45, 'boom'], // flash
+                [0.45, 'fire'], // flames ignite
+                [0.5, 'slash'], // light streak = katana cut
+                [0.55, 'zing'],
+                [0.6, 'slashB']
+            ];
+            for (var k = 0; k < 8; k++) L.push([0.7 + k * 0.06, 'letter', k]);
+            L.push([1.25, 'chime']);
+            return L;
+        }
+
+        function tryIntro() {
+            if (!introPending || skipIntent || !on || !running()) return;
+            introPending = false;
+            var el = (performance.now() - introT0) / 1000;
+            introEvents().forEach(function(e) {
+                var dt = e[0] - el;
+                if (dt < -0.05) return; // already past
+                introHeard = true;
+                later(e[1], Math.max(0, dt * 1000), e[2]);
+            });
+        }
+
+        function intro() {
+            introT0 = performance.now();
+            introPending = true;
+            skipIntent = false;
+            tryIntro();
+        }
+
+        function introStop() {
+            introPending = false;
+            introDone = true;
+            timers.forEach(clearTimeout);
+            timers = [];
+        }
+
+        function count() {
+            var t = 450;
+            for (var i = 0; i < 9; i++) {
+                later('cnt', t, i);
+                t += 70 + i * 14;
+            }
+        }
+
+        /* ---- unlock on first user gesture ---- */
+        var GEV = ['pointerdown', 'pointerup', 'mousedown', 'touchend', 'click', 'keydown'];
+
+        function unlocked() {
+            if (!running()) return;
+            setBtn();
+            flush();
+            tryIntro();
+            // opening already finished in silence (browser blocked audio): give the user the katana + fire hit on the first tap
+            if (introDone && !introHeard && !stung) {
+                stung = true;
+                play('sting');
+            }
+            GEV.forEach(function(n) {
+                document.removeEventListener(n, gesture, true);
+            });
+        }
+
+        function gesture(e) {
+            var t = e.target;
+            if (t && t.closest && t.closest('#sfxBtn')) return;
+            if (e.type === 'keydown') {
+                if (e.key === 'Escape' || e.key === 'Enter') skipIntent = true;
+            } else if (!running() && introPending && t && t.closest && t.closest('#splash')) consume = true;
+            gestureSeen = true;
+            if (!on) return;
+            if (!init()) return;
+            if (ctx.state !== 'running') ctx.resume().then(unlocked).catch(function() {});
+            else unlocked();
+        }
+        GEV.forEach(function(n) {
+            document.addEventListener(n, gesture, true);
+        });
+
+        if (btn) btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            gestureSeen = true;
+            if (on && !running()) { // first tap just unlocks (and starts the opening if it is still playing)
+                if (init()) ctx.resume().then(function() {
+                    unlocked();
+                    play('tick');
+                }).catch(function() {});
+                return;
+            }
+            on = !on;
+            try {
+                localStorage.setItem('uvx-sfx', on ? '1' : '0');
+            } catch (_) {}
+            setBtn();
+            if (on && init()) ctx.resume().then(function() {
+                unlocked();
+                play('tick');
+            }).catch(function() {});
+        });
+
+        document.addEventListener('visibilitychange', function() {
+            if (!ctx) return;
+            if (document.hidden) {
+                if (ctx.state === 'running') ctx.suspend().catch(function() {});
+            } else if (on && gestureSeen && ctx.state === 'suspended') ctx.resume().catch(function() {});
+        });
+
+        // used by the "tap to enter" screen
+        function unlock() {
+            gestureSeen = true;
+            if (!on || !init()) return Promise.resolve();
+            if (running()) {
+                unlocked();
+                return Promise.resolve();
+            }
+            return ctx.resume().then(unlocked).catch(function() {});
+        }
+
+        init(); // may start already "running" if the browser allows autoplay (e.g. installed app)
+        setBtn();
+        return {
+            locked: function() {
+                return on && !running();
+            },
+            consumeTap: function() {
+                var c = consume;
+                consume = false;
+                return c;
+            },
+            unlock: unlock,
+            onRunning: function(f) {
+                cbs.push(f);
+            },
+            play: play,
+            later: later,
+            count: count,
+            intro: intro,
+            introStop: introStop
+        };
+    })();
+
     /* ---------- device capability: simplify expensive effects on weak devices ---------- */
     var qs = location.search;
     var lite = (function() {
@@ -216,6 +691,7 @@
             var t = e.target;
             t.style.setProperty('--d', (Math.min(i, 9) * (t.classList.contains('card') ? 55 : 80)) + 'ms');
             t.classList.add('in');
+            if (i < 6 && t.classList.contains('card')) SFX.later('card', i * 55, i);
             io.unobserve(t);
             if (t.id === 'banner') Book.intro();
         });
@@ -518,6 +994,9 @@
             Lt = buildLeaf(t);
         Book.tgt = t;
         Book.dir = dir;
+        Book.qt = Book.quiet; // autoplay turns are quieter than manual ones
+        Book.quiet = false;
+        SFX.play('page', Book.qt ? 0.5 : 1);
         Book.busy = true;
         Book.hadFocus = !!(Book.el && Book.el.contains(document.activeElement));
         Book.fade = RM();
@@ -543,6 +1022,7 @@
     }
 
     function finish(commit) {
+        if (commit) SFX.play('thud', Book.qt ? 0.5 : 1);
         var cur = Book.cur,
             tgt = Book.tgt;
         var Lc = Book.leaves[cur],
@@ -628,7 +1108,10 @@
         clearTimeout(Book.timer);
         if (!canAuto()) return;
         Book.timer = setTimeout(function() {
-            if (canAuto()) turnTo((Book.cur + 1) % Book.n, 1);
+            if (canAuto()) {
+                Book.quiet = true;
+                if (!turnTo((Book.cur + 1) % Book.n, 1)) Book.quiet = false;
+            }
         }, AUTO_MS);
     }
 
@@ -643,6 +1126,7 @@
             return;
         }
         Book.busy = true;
+        SFX.play('page', 1.1);
         L.el.classList.add('live');
         var t0 = 0;
 
@@ -915,9 +1399,41 @@
             toast('Coming soon');
             return;
         }
+        var home = $('#view-home');
+        var detail = $('#view-detail');
+        var host = $('#embeddedAppView');
+        var frame = $('#embeddedAppFrame');
+        if (!host || !frame) {
+            window.open(a.url, '_blank', 'noopener');
+            return;
+        }
+        home.hidden = true;
+        detail.hidden = true;
+        host.hidden = false;
+        frame.src = a.url;
+        document.body.classList.add('app-embedded');
+        history.pushState({ uvxEmbeddedApp: true }, '', '#/open/' + encodeURIComponent(a.id));
         toast('Opening ' + a.name + '...');
-        window.open(a.url, '_blank', 'noopener');
     }
+
+    function closeEmbeddedApp() {
+        var host = $('#embeddedAppView');
+        if (!host || host.hidden) return false;
+        host.hidden = true;
+        var frame = $('#embeddedAppFrame');
+        if (frame) frame.src = 'about:blank';
+        document.body.classList.remove('app-embedded');
+        $('#view-home').hidden = false;
+        $('#view-detail').hidden = false;
+        renderList();
+        return true;
+    }
+
+    window.addEventListener('popstate', function() {
+        if (closeEmbeddedApp()) {
+            if (location.hash.indexOf('#/open/') === 0) history.replaceState(null, '', '#/');
+        }
+    });
 
     function renderDetail(a) {
         var cta = a.url ?
@@ -957,6 +1473,7 @@
 
     function countUp(host) {
         if (RM()) return;
+        SFX.count();
         $$('[data-count]', host).forEach(function(b) {
             var txt = b.textContent,
                 m = txt.match(/^(\d+(?:\.\d+)?)(.*)$/);
@@ -1013,6 +1530,7 @@
             if (onLand) onLand();
             return;
         }
+        SFX.play(onLand ? 'fly' : 'flyBack');
         var to = rect(target);
         var vh = window.innerHeight,
             vw = window.innerWidth;
@@ -1038,6 +1556,7 @@
             clearTimeout(f.safety);
             if (V.flight !== f) return;
             V.flight = null;
+            SFX.play('land');
             if (c.parentNode) c.parentNode.removeChild(c);
             target.style.visibility = '';
             if (onLand) onLand();
@@ -1095,13 +1614,14 @@
             dv.classList.remove('enter');
             void dv.offsetWidth;
             dv.classList.add('enter');
+            SFX.later('sparkle', 900);
             countUp(dv);
         }
         if (ico && src && from) {
             fly(src, from, ico, function() {
                 ico.classList.add('landed');
             });
-        }
+        } else if (!RM()) SFX.play('swipe');
     }
 
     /* ---------- routing ---------- */
@@ -1450,6 +1970,9 @@
     function bootSplash() {
         var el = $('#splash');
         var done = false,
+            waiting = false,
+            wt = 0,
+            startedAt = 0,
             t0 = performance.now();
         var MIN = RM() ? 450 : 1500,
             MAX = 3400;
@@ -1481,6 +2004,8 @@
         function finishSplash() {
             if (done) return;
             done = true;
+            SFX.introStop();
+            SFX.play('out');
             V.ready = true;
             document.body.classList.add('ready');
             if (el) {
@@ -1502,10 +2027,23 @@
             finishSplash();
             return;
         }
-        el.addEventListener('click', finishSplash);
+        el.addEventListener('click', function() {
+            if (waiting) { // first tap: unlock audio, then the opening plays with its sounds
+                SFX.unlock().then(begin);
+                return;
+            }
+            if (performance.now() - startedAt < 500) return; // the tap that started the opening must not skip it
+            if (SFX.consumeTap()) return; // a first tap during the opening only unlocks audio; the opening keeps playing
+            finishSplash();
+        });
         document.addEventListener('keydown', function onk(e) {
             if (done) {
                 document.removeEventListener('keydown', onk);
+                return;
+            }
+            if (waiting) {
+                if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;
+                SFX.unlock().then(begin);
                 return;
             }
             if (e.key === 'Escape' || e.key === 'Enter') finishSplash();
@@ -1528,10 +2066,47 @@
             }
             requestAnimationFrame(frame);
         }
-        requestAnimationFrame(frame);
+
+        // start the opening: animation + sounds begin together from here
+        function begin() {
+            if (!waiting) return;
+            waiting = false;
+            clearTimeout(wt);
+            root.classList.remove('wait-on');
+            el.classList.remove('wait');
+            t0 = performance.now();
+            lastT = t0;
+            startedAt = t0;
+            SFX.intro();
+            requestAnimationFrame(frame);
+        }
+        if (SFX.locked() && !RM()) {
+            // the browser keeps audio locked until a tap, so hold the opening on its first frame;
+            // it then plays together with its sound effects
+            waiting = true;
+            root.classList.add('wait-on');
+            el.classList.add('wait');
+            SFX.onRunning(begin); // browsers that allow autoplay (e.g. installed app) start straight away
+            wt = setTimeout(begin, 6000); // safety: never block the site forever
+        } else {
+            SFX.intro();
+            requestAnimationFrame(frame);
+        }
     }
 
     /* ---------- init ---------- */
+    // Controls in the fixed UVstudyX header while an app is embedded.
+    var embeddedBackBtn = $('#embeddedBackBtn');
+    var embeddedRefreshBtn = $('#embeddedRefreshBtn');
+    if (embeddedBackBtn) embeddedBackBtn.addEventListener('click', function() {
+        closeEmbeddedApp();
+        if (location.hash.indexOf('#/open/') === 0) history.replaceState(null, '', '#/');
+    });
+    if (embeddedRefreshBtn) embeddedRefreshBtn.addEventListener('click', function() {
+        var frame = $('#embeddedAppFrame');
+        if (frame && frame.src && frame.src !== 'about:blank') frame.src = frame.src;
+    });
+
     renderTabs();
     renderBanner();
     route();
