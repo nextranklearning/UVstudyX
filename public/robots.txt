@@ -1,0 +1,5 @@
+
+User-agent: *
+Allow: /
+
+Sitemap: https://uvstudy-x.vercel.app/sitemap.xml
