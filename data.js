@@ -35,7 +35,7 @@ window.APPS = [
   {
     "id": "pw",
     "name": "PHYSICS WALLAH",
-    "url": "",
+    "url": "https://uvstudyxpw.lovable.app",
     "icon": "img/pw.png",
     "cat": "Education",
     "rating": "4.7",
