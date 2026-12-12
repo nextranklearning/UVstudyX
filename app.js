@@ -1407,6 +1407,13 @@
         var cta = a.url ?
             '<button class="cta alt rip-host" id="visitBtn"><i class="ri-global-line"></i> Visit Website</button>' :
             '<div class="cta alt upcoming-label" aria-label="Coming soon"><i class="ri-time-line"></i> Upcoming</div>';
+        var keyTutorialButton =
+            '<button class="key-tutorial-btn rip-host" id="keyTutorialBtn" type="button"><i class="ri-youtube-fill"></i> HOW TO GENERATE KEY 🗝️</button>';
+        var keyTutorialVideo =
+            '<section class="key-tutorial" id="keyTutorial" aria-label="How to generate key video">' +
+            '<div class="key-video-frame" id="keyVideoFrame"></div>' +
+            '<a class="watch-youtube-btn" href="https://youtube.com/shorts/BzA35WfDrow?si=EPH1qDJ-fu06i2qj" target="_blank" rel="noopener noreferrer">' +
+            '<i class="ri-youtube-fill"></i> Watch on YouTube</a></section>';
         var cut = clamp((5 - parseFloat(a.rating)) / 5 * 100, 0, 100).toFixed(1) + '%';
         $('#view-detail').innerHTML =
             '<div class="dhead"><button id="backBtn" class="rip-host"><i class="ri-arrow-left-s-line"></i> Apps</button>' +
@@ -1414,7 +1421,9 @@
             '<div class="hero" style="--c:' + a.color + '">' + iconHTML(a).replace('<img class="app-ico ', '<img data-tilt="icon" class="app-ico ').replace('loading="lazy" ', '') + '<div><h2>' + esc(a.name) + '</h2><div class="dev" style="font-size:15px;margin-top:6px">𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿 <i class="ri-verified-badge-fill"></i></div>' +
             '<div class="chips"><span class="chip">' + esc(a.cat) + '</span><span class="chip">Web App</span>' + '<span class="chip hi">★ ' + a.rating + '</span>' + '</div></div></div>' +
             cta +
+            keyTutorialButton +
             '<div class="stats"><div class="stat" style="--n:0"><small>Rating</small><b data-count>' + a.rating + '</b><span class="stars" style="--cut:' + cut + '">★★★★★</span></div><div class="stat" style="--n:1"><small>Users</small><b data-count>' + esc(a.installs) + '</b><span>Students</span></div><div class="stat" style="--n:2"><small>Price</small><b>Free</b><span>Always</span></div></div>' +
+            keyTutorialVideo +
             '<div class="dsec"><h3>About This App</h3><div class="about">' + esc(aboutText(a)) + '</div></div>';
         $('#backBtn').onclick = function() {
             if (V.fromHome && history.length > 1) history.back();
@@ -1432,6 +1441,25 @@
                 toast('Link copied');
             });
         };
+        var keyTutorialBtn = $('#keyTutorialBtn');
+        if (keyTutorialBtn) {
+            keyTutorialBtn.onclick = function() {
+                var video = $('#keyTutorial');
+                var frame = $('#keyVideoFrame');
+                if (video && frame) {
+                    if (!frame.querySelector('iframe')) {
+                        frame.innerHTML =
+                            '<iframe src="https://www.youtube-nocookie.com/embed/BzA35WfDrow?playsinline=1&rel=0" ' +
+                            'title="How to Generate Key - UVstudyX tutorial" ' +
+                            'referrerpolicy="strict-origin-when-cross-origin" ' +
+                            'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
+                            'allowfullscreen></iframe>';
+                    }
+                    video.classList.add('is-visible');
+                    video.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'center' });
+                }
+            };
+        }
         if (a.url && $('#visitBtn')) {
             $('#visitBtn').onclick = function() {
                 openApp(a);
