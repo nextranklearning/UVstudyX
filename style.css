@@ -2022,14 +2022,22 @@ img {
     align-items: center;
     justify-content: center;
     gap: 10px;
-    border: 1px solid rgba(255, 65, 65, .55);
+    border: 1px solid rgba(255, 65, 65, 0.35);
     border-radius: 17px;
-    color: #fff;
-    background: linear-gradient(115deg, #e62117, #b90909);
-    box-shadow: 0 10px 28px rgba(230, 33, 23, .22), inset 0 1px rgba(255,255,255,.16);
+    color: #ff5555;
+    background: linear-gradient(
+        135deg,
+        rgba(255, 45, 45, 0.13),
+        rgba(190, 25, 25, 0.09)
+    );
+    box-shadow: 0 10px 28px rgba(255, 40, 40, 0.10);
     font: 800 15px/1.3 Sora, Inter, sans-serif;
     letter-spacing: .015em;
-    transition: transform .25s ease, filter .25s ease, box-shadow .25s ease;
+}
+
+.key-tutorial-btn i {
+    color: #ff3030;
+    font-size: 22px;
 }
 .key-tutorial-btn i,
 .watch-youtube-btn i {
