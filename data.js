@@ -24,7 +24,7 @@ window.APPS = [
   {
     "id": "nt",
     "name": "NEXT TOPPER",
-    "url": "https://uvstudyxnt.netlify.app/",
+    "url": "https://uvstudyx-nt.vercel.app/",
     "icon": "img/nt.png",
     "cat": "Education",
     "rating": "4.7",
