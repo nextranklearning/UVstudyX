@@ -2,7 +2,7 @@ window.APPS = [
   {
     "id": "uvstudyx",
     "name": "UVstudyX BOOKS",
-    "url": "https://uvstudyxbooks.netlify.app/",
+    "url": "https://uvstudyxbooks.vercel.app/",
     "icon": "img/books.png",
     "cat": "E-Books",
     "rating": "4.9",
