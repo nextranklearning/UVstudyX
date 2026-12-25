@@ -90,7 +90,7 @@ window.APPS = [
   {
     "id": "un",
     "name": "UNACADEMY",
-    "url": "",
+    "url": "https://uvstudyx-unacademy.netlify.app/",
     "icon": "img/un.png",
     "cat": "Education",
     "rating": "4.5",
