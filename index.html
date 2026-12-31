@@ -4,19 +4,20 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-    <title>𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿</title>
-    <meta name="description" content="𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿 - all your study apps in one place, for free.">
-    <meta name="theme-color" content="#05070f">
+    <title>𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿 — Happy New Year 2027</title>
+    <meta name="description" content="𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿 - all your study apps in one place, for free. Happy New Year 2027!">
+    <meta name="theme-color" content="#040710">
     <meta name="color-scheme" content="dark">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="logo-64.png">
     <link rel="apple-touch-icon" href="logo-192.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&family=Playfair+Display:wght@700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
     <link rel="preload" as="image" href="logo-192.png">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="newyear.css">
     <script>document.documentElement.className += ' js';</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4484474155841016"
      crossorigin="anonymous"></script>
@@ -36,6 +37,11 @@
         <div class="dust"></div>
     </div>
 
+    <!-- New Year 2027 live fireworks & golden confetti canvas -->
+    <canvas id="ny-canvas" aria-hidden="true"></canvas>
+    <!-- Subtle twinkling fairy light garland -->
+    <div id="nyGarland" class="ny-garland" aria-hidden="true"></div>
+
     <div id="splash" role="status" aria-live="polite" aria-label="Loading 𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿">
         <div class="sp-bg"><i class="sp-aurora a1"></i><i class="sp-aurora a2"></i><i class="sp-vig"></i></div>
         <div class="sp-stage">
@@ -52,6 +58,7 @@
             </div>
         </div>
         <h1 class="sp-title" aria-label="𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿"><span style="--k:0">𝑼</span><span style="--k:1">𝑽</span><span style="--k:2">𝒔</span><span style="--k:3">𝒕</span><span style="--k:4">𝒖</span><span style="--k:5">𝒅</span><span style="--k:6">𝒚</span><span style="--k:7">𝑿</span></h1>
+        <div class="sp-ny-badge">✨ Happy New Year 2027 ✨</div>
         <p class="sp-tag">Learn anything, anywhere - for free</p>
         <p class="sp-hint" id="spHint">Tap to start</p>
         <button class="sp-skip" id="spSkip" type="button">Skip</button>
@@ -63,6 +70,14 @@
       <img src="logo-64.png" alt="">
       <div><h1>𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿</h1></div>
     </a>
+            <div class="ny-side-clock" aria-label="Live current time">
+                <div class="ny-side-clock-head">
+                    <span><i class="ri-time-line"></i> Live Time</span>
+                    <i class="ny-live-dot" aria-hidden="true"></i>
+                </div>
+                <div class="ny-side-time" id="nySideTime">--:--:-- --</div>
+                <div class="ny-side-date" id="nySideDate">Loading date...</div>
+            </div>
             <label class="search"><i class="ri-search-2-line"></i><input class="q" type="search" placeholder="Search apps..." autocomplete="off" aria-label="Search apps"></label>
             <nav class="sidenav"></nav>
             <div class="side-links">
@@ -75,9 +90,72 @@
             <section id="view-home">
                 <header class="top">
                     <a class="brand" href="#/"><img src="logo-64.png" alt=""><div><h1>𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿</h1></div></a>
-                    <a class="avatar" href="https://t.me/+-LuCVehl9tY3NDll" target="_blank" rel="noopener" aria-label="Telegram"><img src="logo-64.png" alt=""></a>
+                    <div class="ny-top-right">
+                        <span class="ny-mobile-clock" aria-label="Current time"><i class="ny-live-dot" aria-hidden="true"></i><span id="nyMobileClock">--:--</span></span>
+                        <a class="avatar" href="https://t.me/+-LuCVehl9tY3NDll" target="_blank" rel="noopener" aria-label="Telegram"><img src="logo-64.png" alt=""></a>
+                    </div>
                 </header>
                 <label class="search mobile-search"><i class="ri-search-2-line"></i><input class="q" type="search" placeholder="Search apps..." autocomplete="off" aria-label="Search apps"></label>
+
+                <!-- Happy New Year 2027 · 3D Live Time & Countdown Hero -->
+                <section class="ny-hero" id="nyHero" aria-label="Happy New Year 2027 Countdown">
+                    <div class="ny-card" id="nyCard">
+                        <div class="ny-sparkles" id="nySparkles" aria-hidden="true"></div>
+                        <div class="ny-ornament" aria-hidden="true">
+                            <div class="ny-gem"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                        </div>
+
+                        <div class="ny-left">
+                            <div class="ny-eyebrow"><i class="ri-sparkling-2-fill"></i> UVstudyX Festive Edition</div>
+                            <h2 class="ny-title">Happy New Year <span class="ny-year-3d" aria-label="2027">2027</span></h2>
+                            <p class="ny-sub">Naya saal, naye goals aur bright future. All your free study apps, batches &amp; notes ready right here — brighter than ever.</p>
+                            <div class="ny-actions">
+                                <button type="button" class="ny-btn ny-btn-primary" id="nyFireBtn">
+                                    <i class="ri-fire-fill"></i> Fireworks
+                                </button>
+                                <button type="button" class="ny-btn ny-btn-ghost" id="nyPreviewBtn">
+                                    <i class="ri-magic-line"></i> Preview 2027
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="ny-right">
+                            <div class="ny-clock-panel">
+                                <div class="ny-clock-meta">
+                                    <span class="ny-clock-label"><i class="ny-live-dot" aria-hidden="true"></i> Current Live Time</span>
+                                    <span class="ny-clock-date" id="nyClockDate">Loading date...</span>
+                                </div>
+                                <div class="ny-clock-digits" id="nyClockDigits">--:--:--</div>
+                            </div>
+
+                            <div class="ny-cd-label">
+                                <span><i class="ri-timer-flash-line"></i> Countdown to 2027</span>
+                                <span class="ny-tz" id="nyTz">LOCAL</span>
+                            </div>
+
+                            <div class="ny-countdown" role="timer" aria-live="off">
+                                <div class="ny-unit"><span class="ny-num" id="nyDays">00</span><span class="ny-lbl">Days</span></div>
+                                <div class="ny-unit"><span class="ny-num" id="nyHours">00</span><span class="ny-lbl">Hours</span></div>
+                                <div class="ny-unit"><span class="ny-num" id="nyMins">00</span><span class="ny-lbl">Mins</span></div>
+                                <div class="ny-unit"><span class="ny-num" id="nySecs">00</span><span class="ny-lbl">Secs</span></div>
+                            </div>
+
+                            <div class="ny-midnight-banner" role="status">
+                                🎆 Welcome 2027 · Let's Shine! 🥂
+                            </div>
+
+                            <div class="ny-progress-wrap">
+                                <div class="ny-progress-meta">
+                                    <span>2026 Journey</span>
+                                    <span id="nyProgressPct">99.9% complete</span>
+                                </div>
+                                <div class="ny-progress-track">
+                                    <div class="ny-progress-bar" id="nyProgressBar"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
 
                 <div class="banner" id="banner" aria-roledescription="carousel" aria-label="Featured apps">
                     <div class="slides book"></div>
@@ -104,8 +182,9 @@
         <div class="jp-card">
             <button class="jp-x" id="jpClose" type="button" aria-label="Close">&times;</button>
             <div class="jp-logo-wrap"><i class="jp-ring"></i><img src="logo-192.png" alt="𝑼𝑽𝒔𝒕𝒖𝒅𝒚𝑿" class="jp-logo"></div>
+            <div class="ny-jp-tag">✨ Happy New Year 2027</div>
             <h2 id="jpTitle">Join Our Community 🚀</h2>
-            <p>Stay updated with the latest batches, notes, PDFs and important updates.</p>
+            <p>Stay updated with the latest batches, notes, PDFs and important updates in 2027.</p>
             <a class="jp-btn tg" href="https://t.me/+-LuCVehl9tY3NDll" target="_blank" rel="noopener"><i class="ri-telegram-fill"></i> Join Telegram</a>
             <a class="jp-btn wa" href="https://whatsapp.com/channel/0029Vb9HMKTJf05TqvWPpc0k" target="_blank" rel="noopener"><i class="ri-whatsapp-fill"></i> Join WhatsApp Channel</a>
             
@@ -118,6 +197,7 @@
 
     <script src="data.js"></script>
     <script src="app.js"></script>
+    <script src="newyear.js"></script>
     <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"372a8cb53a7646988647abb1e90ad58c","r":1,"spa":2}'
         crossorigin="anonymous"></script>
 </body>
